@@ -1,5 +1,4 @@
 python-telegram-bot==21.6
-supabase==2.9.0
-pypdf==5.0.1
-requests==2.32.3
-Flask==3.0.3
+supabase>=2.20.0
+pypdf
+requests
