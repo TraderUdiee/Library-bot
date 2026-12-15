@@ -36,12 +36,16 @@ def run_web():
     web.run(host='0.0.0.0', port=port)
 
 # ---------- PDF reading and chunking ----------
+def clean_text(text):
+    text = text.encode('utf-8', 'ignore').decode('utf-8', 'ignore')
+    return re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]', '', text)
+
 def read_pdf(data):
     reader = PdfReader(io.BytesIO(data))
     pages = []
     for page in reader.pages:
         text = page.extract_text() or ''
-        pages.append(text)
+        pages.append(clean_text(text))
     return '\n'.join(pages)
 
 def split_into_chunks(text):
@@ -154,6 +158,7 @@ async def handle_pdf(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
     caption = (update.message.caption or '').strip()
     topic = caption if caption else re.sub(r'\.pdf$', '', doc.file_name, flags=re.I)
+    topic = clean_text(topic)
     await update.message.reply_text(f'Got it. Working on "{topic}". This can take a minute.')
 
     try:
